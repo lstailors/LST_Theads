@@ -12,6 +12,7 @@ import { DataTable } from "@/components/ui/data-table"
 import { Pagination } from "@/components/ui/pagination"
 import { TableSkeleton } from "@/components/ui/skeleton"
 import { getStatusColor, getPriorityColor, formatCurrency, formatDate } from "@/lib/utils"
+import { NewOrderForm } from "@/components/forms/new-order-form"
 import { Search, Plus } from "lucide-react"
 
 interface Order {
@@ -37,6 +38,7 @@ export default function OrdersPage() {
   const [priorityFilter, setPriorityFilter] = useState("")
   const [page, setPage] = useState(1)
   const [totalCount, setTotalCount] = useState(0)
+  const [showNewOrder, setShowNewOrder] = useState(false)
 
   const fetchOrders = useCallback(async () => {
     setLoading(true)
@@ -118,7 +120,7 @@ export default function OrdersPage() {
     <div>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4">
         <h1 className="font-serif text-2xl font-semibold">Orders</h1>
-        <Button variant="gold" size="sm">
+        <Button variant="gold" size="sm" onClick={() => setShowNewOrder(true)}>
           <Plus className="h-4 w-4 mr-2" /> New Order
         </Button>
       </div>
@@ -170,6 +172,12 @@ export default function OrdersPage() {
       </Card>
 
       <p className="text-xs text-text-dim mt-3">{totalCount.toLocaleString()} orders total</p>
+
+      <NewOrderForm
+        open={showNewOrder}
+        onClose={() => setShowNewOrder(false)}
+        onCreated={fetchOrders}
+      />
     </div>
   )
 }

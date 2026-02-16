@@ -177,7 +177,49 @@ export default function ApprovalsPage() {
         </div>
       </Card>
 
-      <Card className="overflow-hidden p-0">
+      {/* Mobile card layout */}
+      <div className="sm:hidden space-y-2">
+        {loading ? (
+          <div className="p-5"><TableSkeleton rows={5} cols={3} /></div>
+        ) : approvals.length === 0 ? (
+          <Card><p className="text-sm text-text-dim text-center py-8">No approvals in queue</p></Card>
+        ) : (
+          approvals.map((a) => {
+            const priorityColors: Record<string, string> = {
+              critical: "text-accent-red",
+              high: "text-accent-amber",
+              medium: "text-accent-blue",
+              low: "text-text-dim",
+            }
+            return (
+              <Card
+                key={a.id}
+                className="cursor-pointer hover:border-gold/30 transition-colors"
+                onClick={() => router.push(`/approvals/${a.id}`)}
+              >
+                <div className="flex items-start gap-3">
+                  <AlertCircle className={`h-4 w-4 mt-0.5 flex-shrink-0 ${priorityColors[a.priority] || "text-text-dim"}`} />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm text-text-primary font-medium truncate">{a.title}</p>
+                    <div className="flex items-center gap-2 mt-1 flex-wrap">
+                      <Badge className={getStatusColor(a.status)}>{a.status}</Badge>
+                      <Badge className="bg-surface text-text-dim">{a.category}</Badge>
+                    </div>
+                    <div className="flex items-center gap-2 mt-1.5 text-xs text-text-dim">
+                      <span>{a.source_agent}</span>
+                      <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{timeAgo(a.created_at)}</span>
+                    </div>
+                  </div>
+                </div>
+              </Card>
+            )
+          })
+        )}
+        {!loading && <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />}
+      </div>
+
+      {/* Desktop table layout */}
+      <Card className="overflow-hidden p-0 hidden sm:block">
         {loading ? (
           <div className="p-5">
             <TableSkeleton rows={10} cols={5} />

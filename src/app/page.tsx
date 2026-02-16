@@ -6,6 +6,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { MetricCardSkeleton } from "@/components/ui/skeleton"
 import { formatCurrency, getStatusColor, timeAgo } from "@/lib/utils"
+import { RevenueChart } from "@/components/charts/revenue-chart"
 import Link from "next/link"
 import {
   ClipboardList,
@@ -99,7 +100,6 @@ export default function DashboardPage() {
         setRecentOrders((ordersRes.data as unknown as Order[]) || [])
         setPendingApprovals((approvalsRes.data as unknown as Approval[]) || [])
 
-        // Calculate orders by status client-side
         const allStatusRes = await supabase.from("orders").select("status")
         if (allStatusRes.data) {
           const counts: Record<string, number> = {}
@@ -187,34 +187,44 @@ export default function DashboardPage() {
         ))}
       </div>
 
-      {/* Orders by Status */}
-      {ordersByStatus.length > 0 && (
-        <Card className="mb-8">
+      {/* Middle Row: Charts */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-8">
+        {ordersByStatus.length > 0 && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Orders by Status</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {ordersByStatus.slice(0, 8).map((s) => (
+                  <div key={s.status} className="flex items-center gap-3">
+                    <span className="text-sm text-text-dim w-28 truncate">{s.status}</span>
+                    <div className="flex-1 h-5 bg-surface rounded overflow-hidden">
+                      <div
+                        className="h-full bg-gold/30 rounded transition-all"
+                        style={{ width: `${(s.count / maxStatusCount) * 100}%` }}
+                      />
+                    </div>
+                    <span className="text-sm font-mono text-text-primary w-12 text-right">{s.count}</span>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        <Card>
           <CardHeader>
-            <CardTitle>Orders by Status</CardTitle>
+            <CardTitle>Revenue Trend (6 Months)</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-3">
-              {ordersByStatus.slice(0, 10).map((s) => (
-                <div key={s.status} className="flex items-center gap-3">
-                  <span className="text-sm text-text-dim w-32 truncate">{s.status}</span>
-                  <div className="flex-1 h-6 bg-surface rounded overflow-hidden">
-                    <div
-                      className="h-full bg-gold/30 rounded transition-all"
-                      style={{ width: `${(s.count / maxStatusCount) * 100}%` }}
-                    />
-                  </div>
-                  <span className="text-sm font-mono text-text-primary w-12 text-right">{s.count}</span>
-                </div>
-              ))}
-            </div>
+            <RevenueChart />
           </CardContent>
         </Card>
-      )}
+      </div>
 
       {/* Bottom Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* Recent Orders */}
         <Card>
           <CardHeader>
             <CardTitle>Recent Orders</CardTitle>
@@ -228,7 +238,7 @@ export default function DashboardPage() {
                   className="flex items-center justify-between py-2 px-3 rounded hover:bg-surface transition-colors"
                 >
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-sm font-mono text-gold">{order.order_display_id}</span>
                       <Badge className={getStatusColor(order.status)}>{order.status}</Badge>
                     </div>
@@ -236,7 +246,7 @@ export default function DashboardPage() {
                       {order.customers?.full_name || "Unknown"} · {timeAgo(order.created_at)}
                     </p>
                   </div>
-                  <span className="text-sm font-mono text-text-primary ml-4">
+                  <span className="text-sm font-mono text-text-primary ml-4 flex-shrink-0">
                     {formatCurrency(order.order_total)}
                   </span>
                 </Link>
@@ -248,7 +258,6 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        {/* Pending Approvals */}
         <Card>
           <CardHeader>
             <CardTitle>Pending Approvals</CardTitle>
@@ -263,7 +272,7 @@ export default function DashboardPage() {
                 >
                   <div className="flex-1 min-w-0">
                     <p className="text-sm text-text-primary truncate">{a.title}</p>
-                    <div className="flex items-center gap-2 mt-0.5">
+                    <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                       <Badge className={getStatusColor(a.priority)}>{a.priority}</Badge>
                       <span className="text-xs text-text-dim">{a.source_agent}</span>
                       <span className="text-xs text-text-dim">· {timeAgo(a.created_at)}</span>

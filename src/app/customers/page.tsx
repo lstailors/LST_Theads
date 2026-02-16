@@ -12,6 +12,7 @@ import { DataTable } from "@/components/ui/data-table"
 import { Pagination } from "@/components/ui/pagination"
 import { TableSkeleton } from "@/components/ui/skeleton"
 import { getStatusColor } from "@/lib/utils"
+import { NewCustomerForm } from "@/components/forms/new-customer-form"
 import { Search, Plus } from "lucide-react"
 
 interface Customer {
@@ -39,6 +40,7 @@ export default function CustomersPage() {
   const [vipFilter, setVipFilter] = useState("")
   const [page, setPage] = useState(1)
   const [totalCount, setTotalCount] = useState(0)
+  const [showNewCustomer, setShowNewCustomer] = useState(false)
 
   const fetchCustomers = useCallback(async () => {
     setLoading(true)
@@ -107,7 +109,7 @@ export default function CustomersPage() {
     <div>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4">
         <h1 className="font-serif text-2xl font-semibold">Customers</h1>
-        <Button variant="gold" size="sm">
+        <Button variant="gold" size="sm" onClick={() => setShowNewCustomer(true)}>
           <Plus className="h-4 w-4 mr-2" /> New Customer
         </Button>
       </div>
@@ -158,6 +160,12 @@ export default function CustomersPage() {
       </Card>
 
       <p className="text-xs text-text-dim mt-3">{totalCount.toLocaleString()} customers total</p>
+
+      <NewCustomerForm
+        open={showNewCustomer}
+        onClose={() => setShowNewCustomer(false)}
+        onCreated={fetchCustomers}
+      />
     </div>
   )
 }

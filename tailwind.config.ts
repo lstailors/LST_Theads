@@ -15,8 +15,8 @@ const config: Config = {
         surface: "#141820",
         card: "#1A1F2B",
         border: "#252B3B",
-        gold: "#C9A96E",
-        "gold-bright": "#E4C98A",
+        gold: "#34D399",
+        "gold-bright": "#6EE7B7",
         "text-primary": "#E8E4DC",
         "text-dim": "#7A7568",
         accent: {

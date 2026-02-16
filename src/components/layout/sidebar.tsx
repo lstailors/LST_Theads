@@ -3,10 +3,12 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
+import { useAuth } from "@/lib/auth"
 import {
   LayoutDashboard,
   Users,
   ClipboardList,
+  Shirt,
   Factory,
   Scissors,
   Receipt,
@@ -16,6 +18,7 @@ import {
   MessageSquare,
   Menu,
   X,
+  LogOut,
 } from "lucide-react"
 import { useState } from "react"
 
@@ -23,6 +26,7 @@ const businessLinks = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/customers", label: "Customers", icon: Users },
   { href: "/orders", label: "Orders", icon: ClipboardList },
+  { href: "/garments", label: "Garments", icon: Shirt },
   { href: "/manufacturing", label: "Manufacturing", icon: Factory },
   { href: "/fabrics", label: "Fabrics", icon: Scissors },
   { href: "/financials", label: "Invoices & Payments", icon: Receipt },
@@ -37,6 +41,7 @@ const maestroLinks = [
 
 export function Sidebar() {
   const pathname = usePathname()
+  const { user, signOut } = useAuth()
   const [mobileOpen, setMobileOpen] = useState(false)
 
   const isActive = (href: string) => {
@@ -106,9 +111,18 @@ export function Sidebar() {
             <span className="text-gold text-xs font-semibold">C</span>
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-text-primary truncate">Admin</p>
+            <p className="text-sm font-medium text-text-primary truncate">
+              {user?.email?.split("@")[0] || "Admin"}
+            </p>
             <p className="text-xs text-text-dim">Owner</p>
           </div>
+          <button
+            onClick={signOut}
+            className="text-text-dim hover:text-accent-red transition-colors p-1"
+            title="Sign out"
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
         </div>
       </div>
     </>
